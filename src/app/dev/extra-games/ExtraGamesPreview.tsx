@@ -53,6 +53,13 @@ const previewDay = (g: CalendarGame): AvailableDay & { game: GameConfig } => ({
 });
 
 /** Play every game, calendar and extra, in a stand-in for the expanded drawer, in any theme. */
+/** Tells apart games of one type that look different: a classic maze, the Christmas find-it room. */
+function variant(config: ExtraGameConfig): string | null {
+  if (config.type === "maze" && config.style === "classic") return "classic";
+  if (config.type === "find-it" && config.scene === "christmas") return "christmas";
+  return null;
+}
+
 export function ExtraGamesPreview({ games, calendarGames, issues, dirs, initialGame, initialTheme, initialReduced }: Props) {
   const [gameId, setGameId] = useState(initialGame);
   const [theme, setTheme] = useState<ThemeId>(initialTheme);
@@ -118,9 +125,10 @@ export function ExtraGamesPreview({ games, calendarGames, issues, dirs, initialG
               className={styles.tab}
               aria-pressed={g.id === gameId}
               onClick={() => choose(g.id)}
-              data-testid={g.source === "private" ? `tab-yours-${g.config.type}` : `tab-${g.config.type}`}
+              data-testid={`${g.source === "private" ? "tab-yours-" : "tab-"}${g.config.type}${variant(g.config) ? `-${variant(g.config)}` : ""}`}
             >
               {g.config.type}
+              {variant(g.config) && ` · ${variant(g.config)}`}
               {g.source === "private" && " · yours"}
             </button>
           ))}

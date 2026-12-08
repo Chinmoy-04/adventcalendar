@@ -1,0 +1,10 @@
+# Neutral sample — replace in content/private/extra-games/.
+# A classic maze: big, dense and winding, with no objects (leave `gates` out).
+# size: small (15), medium (21), large (27) or xl (31) squares across.
+# The walled chamber at the end has one passable door (finale: false to leave it out).
+type: maze
+title: "Find your way to me (classic)"
+style: classic
+size: large
+traps: 2
+ending: "A neutral ending line for the classic maze."
