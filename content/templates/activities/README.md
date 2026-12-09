@@ -38,7 +38,7 @@ blank file for that day), then:
 | `fortune-cookies-game.md` | A jar of cookies with your fortunes in order, the last one golden, then the message |
 | `whack-a-mole-game.md` | Your photos pop up, round after round, faster each time; points, coal decoys and hearts; then the day's message |
 | `password-vault-game.md` | Answer each lock and a password to open a vault; wrong answers add penalty locks and cost hearts; then the message |
-| `guess-word-game.md` | Guess a 4–7 letter word, then the message |
+| `guess-word-game.md` | Guess a 4–9 letter word, then the message |
 | `word-search-game.md` | Find your words in a letter grid; the leftover letters spell a secret, then the message |
 | `decode-thoughts-game.md` | A thought bubble of scrambled words and picture clues that decode into a sentence, then the message |
 | `wish-stars-game.md` | Tap stars to send them shooting, each with a wish; planes and satellites are fakes; then the message |

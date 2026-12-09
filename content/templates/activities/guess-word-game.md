@@ -4,7 +4,7 @@ id: day-01
 status: draft
 title: "[[Optional title]]"
 game:
-  # Guess my word — a 4–7 letter word. Gold = right spot, rose = in the word.
+  # Guess my word — a 4–9 letter word. Gold = right spot, rose = in the word.
   # Guesses are unlimited.
   type: guess-word
   title: "Guess my word"

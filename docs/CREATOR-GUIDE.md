@@ -235,7 +235,7 @@ Built-in illustrations, usable instead of photos: `heart-ornament`, `candle`,
 | Fortune cookies | `fortune-cookies-game.md` | `fortunes`: 3–12, each `{ text, lucky? }`, revealed in order (the last is the golden cookie). Optional `jarLabel`. |
 | Whack-a-mole | `whack-a-mole-game.md` | `photos`: 3–9, each `{ file, alt, message }` (in `media/`). Optional `speed`: `gentle` (default), `normal` or `lively`; `rounds` 1–5 (3); `decoys` (true: lumps of coal); `decoy: { file, alt, lines? }` (your own picture instead of coal); `lives` (5). Escapes and coal cost a heart. |
 | Password vault | `password-vault-game.md` | `layers`: 1–6, each `{ question, answers, clue }`; `password: { clue, answers }`; `message: { title?, body }`. Answers ignore case, spaces and punctuation; list every answer you'd accept (up to 8). A wrong answer costs a heart and adds a `penalties` question (five built in; `[]` for none). Optional `lives` (3). |
-| Guess my word | `guess-word-game.md` | `word` (4–7 letters), `clue`, `reveal`. Guesses are unlimited. |
+| Guess my word | `guess-word-game.md` | `word` (4–9 letters), `clue`, `reveal`. Guesses are unlimited. |
 | Word search | `word-search-game.md` | `words`: 4–10 of `{ word, line? }` (3–10 letters), `secret` (spelled by the leftover letters). Optional `size` (8–12). |
 | Decode my thoughts | `decode-thoughts-game.md` | `thoughts`: 3–14, each a `word` that is plain, `scramble: true`, or `picture:` 1–3 sound-alike pictures (built-in names or your own `{ file, alt }`); optional `also`, `wrong`. `reveal`. |
 | Make a wish | `wish-stars-game.md` | `wishes` (3–12), `ending`. Optional `fakes` (0–4, default 3). |

@@ -97,7 +97,7 @@ export const guessWordFields = {
   word: z
     .string()
     .trim()
-    .regex(/^[A-Za-z]{4,7}$/, "The word is 4–7 letters, no spaces or punctuation"),
+    .regex(/^[A-Za-z]{4,9}$/, "The word is 4–9 letters, no spaces or punctuation"),
   clue: line.max(200).optional(),
   reveal: line.max(400).optional(),
 };
