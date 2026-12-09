@@ -2,12 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { fillText } from "@/lib/calendar-view";
-import { letterMarks, scoreGuess, type LetterMark } from "@/lib/games/extra-logic-new";
+import { scoreGuess, type LetterMark } from "@/lib/games/extra-logic-new";
 import shared from "../games/games.module.css";
 import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./guess-word.module.css";
-
-const ALPHABET = "QWERTYUIOPASDFGHJKLZXCVBNM".split("");
 
 const WRONG = [
   "Not quite. My heart flinched a little.",
@@ -56,7 +54,6 @@ export function GuessWord({ config, text, reduced, setHint, mistake, onComplete 
     if (guess !== word) mistake(WRONG[guesses.length % WRONG.length]);
   }
 
-  const marks = letterMarks(guesses, word);
   const markLabel: Record<LetterMark, string> = { right: text.guessRight, near: text.guessNear, out: text.guessOut };
 
   return (
@@ -125,14 +122,6 @@ export function GuessWord({ config, text, reduced, setHint, mistake, onComplete 
       )}
 
       {clueShown && config.clue && <p className={shared.hintText}>{config.clue}</p>}
-
-      <div className={styles.keys} aria-label={text.guessKey} role="group">
-        {ALPHABET.map((ch) => (
-          <span key={ch} className={styles.key} data-mark={marks.get(ch)} aria-hidden={!marks.has(ch) || undefined}>
-            {ch}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }

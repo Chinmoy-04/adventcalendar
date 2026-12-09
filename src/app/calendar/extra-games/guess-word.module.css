@@ -157,42 +157,6 @@
   from { opacity: 0; translate: 0 8px; }
 }
 
-.keys {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-}
-
-.key {
-  display: grid;
-  place-items: center;
-  min-width: 24px;
-  height: 28px;
-  padding: 0 2px;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  border-radius: 5px;
-  color: var(--content-text);
-  background: rgb(122 90 30 / 0.1);
-}
-
-.key[data-mark="right"] {
-  background: var(--trim-highlight);
-  color: #2a1c06;
-}
-
-.key[data-mark="near"] {
-  background: var(--rose);
-  color: #fff;
-}
-
-.key[data-mark="out"] {
-  opacity: 0.35;
-  text-decoration: line-through;
-}
-
 [data-reduced] .row,
 [data-reduced] .tile,
 [data-reduced] .reveal {

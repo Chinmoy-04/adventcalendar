@@ -19,7 +19,6 @@ export const NEW_TEXT = {
   guessSubmit: "Guess",
   guessLength: "It has {n} letters.",
   guessRow: "Guess {n}: {word}",
-  guessKey: "Letters tried",
   guessRight: "right spot",
   guessNear: "in the word",
   guessOut: "not in the word",

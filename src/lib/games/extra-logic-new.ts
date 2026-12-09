@@ -46,20 +46,6 @@ export function scoreGuess(guess: string, word: string): LetterMark[] {
   return marks;
 }
 
-/** The best mark seen so far for each letter, for the "letters tried" strip. */
-export function letterMarks(guesses: readonly string[], word: string): Map<string, LetterMark> {
-  const rank: Record<LetterMark, number> = { out: 0, near: 1, right: 2 };
-  const best = new Map<string, LetterMark>();
-  for (const guess of guesses) {
-    scoreGuess(guess, word).forEach((mark, i) => {
-      const ch = guess[i]!.toUpperCase();
-      const was = best.get(ch);
-      if (!was || rank[mark] > rank[was]) best.set(ch, mark);
-    });
-  }
-  return best;
-}
-
 // ───────── Word search ─────────
 
 export type WordSearch = {

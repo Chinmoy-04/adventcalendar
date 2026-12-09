@@ -15,7 +15,6 @@ import {
   edgeKey,
   flipFrom,
   layoutSky,
-  letterMarks,
   mazeRows,
   scrapLayout,
   youtubeId,
@@ -43,13 +42,6 @@ describe("guess my word", () => {
     expect(scoreGuess("EVERY", "HEART")).toEqual(["near", "out", "out", "right", "out"]);
     expect(scoreGuess("HELLO", "LOVER")).toEqual(["out", "near", "near", "out", "near"]);
     expect(scoreGuess("kiss", "KISS")).toEqual(["right", "right", "right", "right"]);
-  });
-
-  it("keeps the best mark seen for each letter", () => {
-    const marks = letterMarks(["CLOVE", "LOVER"], "LOVER");
-    expect(marks.get("L")).toBe("right");
-    expect(marks.get("C")).toBe("out");
-    expect(marks.get("E")).toBe("right");
   });
 });
 
