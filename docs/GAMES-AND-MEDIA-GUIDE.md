@@ -1044,7 +1044,7 @@ A maze to walk through to you. Objects stand in its gates and can't be avoided; 
 
 At the end you are walled in a little chamber. Every door into it is blocked: a pile of gifts, a snowdrift, a sleeping cat, a brick wall. It looks impossible, but one of them gives way. They all have a tiny mark in the same corner; the passable one's mark is a heart. Bumping the others gets a funny line.
 
-`style: classic` makes a traditional maze instead: big, dense and very winding, with no objects (leave `gates` out), and the same chamber at the end. On a phone a window follows you round it; **See the whole maze** shows all of it.
+`style: classic` makes a traditional maze instead: big, dense and very winding, with no objects (leave `gates` out), and the same chamber at the end. On a phone it shows a zoomed-in window that follows you; **Zoom out** shows all of it, **Zoom in** goes back.
 
 ```yaml
 game:

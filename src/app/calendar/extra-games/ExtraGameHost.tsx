@@ -63,7 +63,8 @@ const ENGINES: Record<ExtraGameType, AnyEngine> = {
   "find-it": dynamic(() => import("./FindIt").then((m) => m.FindIt as AnyEngine), { loading }),
 };
 
-const INTRO: Record<ExtraGameType, ExtraTextKey> = {
+/** The line under each game's title; the maze has none. */
+const INTRO: Partial<Record<ExtraGameType, ExtraTextKey>> = {
   "loves-me": "lovesMeIntro",
   "photo-memory": "photoMemoryIntro",
   jigsaw: "jigsawIntro",
@@ -85,7 +86,6 @@ const INTRO: Record<ExtraGameType, ExtraTextKey> = {
   "decode-thoughts": "decodeIntro",
   "wish-stars": "wishIntro",
   constellations: "starsIntro",
-  maze: "mazeIntro",
   "flip-book": "flipIntro",
   "find-it": "findIntro",
 };
@@ -243,6 +243,8 @@ export function ExtraGameHost({ config, reduced, media, onComplete, onSkip, onRe
 
   const Engine = ENGINES[config.type];
 
+  const introKey = INTRO[config.type];
+  const intro = config.intro ?? (introKey && text[introKey]);
   return (
     <section
       className={shared.game}
@@ -252,7 +254,7 @@ export function ExtraGameHost({ config, reduced, media, onComplete, onSkip, onRe
       data-testid="extra-game"
     >
       {config.title && <h3 className={shared.gameTitle}>{config.title}</h3>}
-      {(config.intro ?? text[INTRO[config.type]]) && <p className={shared.gameIntro}>{config.intro ?? text[INTRO[config.type]]}</p>}
+      {intro && <p className={shared.gameIntro}>{intro}</p>}
 
       {(totalLives !== null || TALKS_BACK.has(config.type)) && (
         <div className={styles.status}>

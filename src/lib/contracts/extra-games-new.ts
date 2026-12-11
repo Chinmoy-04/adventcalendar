@@ -51,7 +51,6 @@ export const NEW_TEXT = {
   starsSelected: "selected",
   starsDone: "Found: {name}",
 
-  mazeIntro: "Find your way to me. Some things on the way can't be avoided. Some can, and you should.",
   mazeUp: "Up",
   mazeDown: "Down",
   mazeLeft: "Left",
@@ -59,8 +58,8 @@ export const NEW_TEXT = {
   mazeBoard: "The maze. Use the arrow keys, swipe, or the buttons.",
   mazeYou: "You",
   mazeMe: "Me",
-  mazeWhole: "See the whole maze",
-  mazeFollow: "Follow me round",
+  mazeWhole: "Zoom out",
+  mazeFollow: "Zoom in",
 
   flipIntro: "A little book of us. Turn the pages.",
   flipNext: "Next page",
