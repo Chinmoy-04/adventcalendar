@@ -251,6 +251,9 @@ export const mazeFields = {
   /** A walled chamber round the goal: every door looks blocked, but one gives way. */
   finale: z.boolean().default(true),
   finaleBlockers: z.int().min(2).max(4).default(4),
+  /** Your own pictures (in `media/`): `start` is the piece you move (a round photo), `end` the goal (shown whole, so a drawing or cut-out works); a heart and a little figure otherwise. */
+  start: z.strictObject({ file: photoFileSchema, alt: z.string().trim().min(1, "Describe the picture for screen readers") }).optional(),
+  end: z.strictObject({ file: photoFileSchema, alt: z.string().trim().min(1, "Describe the picture for screen readers") }).optional(),
   ending: line.max(400).optional(),
 };
 

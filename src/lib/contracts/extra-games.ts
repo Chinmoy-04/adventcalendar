@@ -299,6 +299,9 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
       (t.picture ?? []).flatMap((p, k) => (typeof p === "string" ? [] : [{ file: p.file, field: `thoughts.${i}.picture.${k}.file` }])),
     );
   }
+  if (config.type === "maze") {
+    return [config.start && { file: config.start.file, field: "start.file" }, config.end && { file: config.end.file, field: "end.file" }].filter((m) => !!m);
+  }
   if (config.type === "flip-book") {
     return config.pages.flatMap((p, i) =>
       p.items.flatMap((item, k) => ("file" in item ? [{ file: item.file, field: "single" in p ? `pages.${i}.file` : `pages.${i}.items.${k}.file` }] : [])),

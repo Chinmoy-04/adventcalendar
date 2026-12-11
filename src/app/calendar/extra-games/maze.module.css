@@ -118,6 +118,17 @@
   transition: transform 140ms ease-out;
 }
 
+.tokenRim {
+  fill: var(--cabinet-surface);
+  stroke: var(--trim-highlight);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.endPicture {
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+
 .youHeart {
   fill: #d8505f;
   stroke: #fff6d6;

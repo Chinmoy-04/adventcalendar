@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { CLASSIC_MAZE_SIZES, MAZE_SIZES, type MazeObject } from "@/lib/contracts/extra-games-new";
 import {
   DIRECTIONS,
@@ -20,6 +20,25 @@ import type { ExtraGameProps } from "./ExtraGameHost";
 import styles from "./maze.module.css";
 
 const CELL = 30;
+/** Radius of a picture token for the start or end. */
+const TOKEN = 13;
+
+/** Your own picture for the start or end: a round photo with a gold rim. */
+function Token({ url, clipId }: { url: string | null; clipId: string }) {
+  return (
+    <>
+      <circle r={TOKEN + 1} className={styles.tokenRim} />
+      {url && <image href={url} x={-TOKEN} y={-TOKEN} width={TOKEN * 2} height={TOKEN * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clipId})`} />}
+    </>
+  );
+}
+
+/** Your own picture for the end, shown whole (a drawing or a cut-out), a little bigger than a square. */
+function EndPicture({ url }: { url: string | null }) {
+  const size = CELL * 1.7;
+  return url ? <image href={url} x={-size / 2} y={-size / 2} width={size} height={size} preserveAspectRatio="xMidYMid meet" className={styles.endPicture} /> : null;
+}
+
 /** Cells across the window that follows you round a big classic maze. */
 const VIEW = 11;
 type Dir = keyof typeof DIRECTIONS;
@@ -134,7 +153,8 @@ const OBJECT_ART: Record<MazeObject, ReactNode> = {
  * the rest of the maze (reshuffles, flips, or turns the lights off). Dead
  * ends hide traps with funny lines.
  */
-export function Maze({ config, text, reduced, setHint, mistake, onComplete }: ExtraGameProps<"maze">) {
+export function Maze({ config, text, reduced, media, setHint, mistake, onComplete }: ExtraGameProps<"maze">) {
+  const clipId = useId();
   const classic = config.style === "classic";
   const cols = (classic ? CLASSIC_MAZE_SIZES : MAZE_SIZES)[config.size];
   const rows = mazeRows(cols, config.gates.length, config.finale);
@@ -320,17 +340,28 @@ export function Maze({ config, text, reduced, setHint, mistake, onComplete }: Ex
             </g>
           );
         })}
-        <g transform={`translate(${me.x + CELL / 2} ${me.y + CELL / 2})`} className={styles.me} aria-label={text.mazeMe}>
-          <circle cy="-5" r="4.5" className={styles.meHead} />
-          <path d="M-7 11 C -7 2 7 2 7 11 Z" className={styles.meBody} />
-          <path d={heartPath(8, -9, 8)} className={styles.meHeart} />
-        </g>
+        {config.end ? (
+          <g transform={`translate(${me.x + CELL / 2} ${me.y + CELL / 2})`} aria-label={config.end.alt}>
+            <EndPicture url={media(config.end.file)} />
+          </g>
+        ) : (
+          <g transform={`translate(${me.x + CELL / 2} ${me.y + CELL / 2})`} className={styles.me} aria-label={text.mazeMe}>
+            <circle cy="-5" r="4.5" className={styles.meHead} />
+            <path d="M-7 11 C -7 2 7 2 7 11 Z" className={styles.meBody} />
+            <path d={heartPath(8, -9, 8)} className={styles.meHeart} />
+          </g>
+        )}
         {maze.open.map((_, cell) =>
           fogged(cell) ? <rect key={`f${cell}`} x={at(cell).x - 0.5} y={at(cell).y - 0.5} width={CELL + 1} height={CELL + 1} className={styles.fog} /> : null,
         )}
-        <g transform={`translate(${you.x + CELL / 2} ${you.y + CELL / 2})`} className={styles.you} aria-label={text.mazeYou}>
-          <path d={heartPath(0, 1, 18)} className={styles.youHeart} />
+        <g transform={`translate(${you.x + CELL / 2} ${you.y + CELL / 2})`} className={styles.you} aria-label={config.start?.alt ?? text.mazeYou}>
+          {config.start ? <Token url={media(config.start.file)} clipId={clipId} /> : <path d={heartPath(0, 1, 18)} className={styles.youHeart} />}
         </g>
+        <defs>
+          <clipPath id={clipId}>
+            <circle r={TOKEN} />
+          </clipPath>
+        </defs>
       </svg>
 
       {cols > VIEW + 2 && (

@@ -91,6 +91,10 @@ export function mediaReferences(day: Pick<DayFrontmatter, "media" | "game">): { 
       t.picture?.forEach((p, k) => typeof p !== "string" && refs.push({ field: `game.thoughts.${i}.picture.${k}.file`, file: p.file })),
     );
   }
+  if (game?.type === "maze") {
+    if (game.start) refs.push({ field: "game.start.file", file: game.start.file });
+    if (game.end) refs.push({ field: "game.end.file", file: game.end.file });
+  }
   if (game?.type === "flip-book") {
     game.pages.forEach((page, i) =>
       page.items.forEach(
