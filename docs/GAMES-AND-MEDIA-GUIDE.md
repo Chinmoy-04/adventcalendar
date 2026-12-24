@@ -594,8 +594,9 @@ game:
 
 | Setting | Rules |
 |---|---|
-| `slices` | **Required.** 3 to 10. Each has a `label` (on the wheel, up to 24 characters) and a `result` (shown when it lands). |
+| `slices` | **Required.** 1 to 10 (at least 3 together with the decoys); one slice means one spin. Each has a `label` (on the wheel, up to 24 characters) and a `result` (shown when it lands). |
 | `decoys` | Optional. Up to 6 extra labels that fill the wheel so it looks random, but never win. |
+| `suspense` | Optional, default `false`. `true` makes each spin nearly stop on the slice before the winner, then just creep onto it. |
 
 ---
 

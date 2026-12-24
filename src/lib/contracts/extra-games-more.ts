@@ -121,11 +121,19 @@ export const spinWheelFields = {
         result: line.max(400),
       }),
     )
-    .min(3, "Use at least 3 slices")
+    .min(1, "Use at least 1 slice")
     .max(10, "Use at most 10 slices"),
   /** Extra labels that fill the wheel but never win. */
   decoys: z.array(line.max(24, "Keep decoy labels under 24 characters")).max(6, "Use at most 6 decoys").default([]),
+  /** Each spin nearly stops on the slice before the winner, then just creeps over onto it. */
+  suspense: z.boolean().default(false),
 };
+
+export function checkSpinWheel(c: { slices: unknown[]; decoys: unknown[] }, ctx: z.core.$RefinementCtx) {
+  if (c.slices.length + c.decoys.length < 3) {
+    ctx.addIssue({ code: "custom", path: ["slices"], message: "Use at least 3 slices and decoys together" });
+  }
+}
 
 // ───────── Love quiz ─────────
 

@@ -9,6 +9,7 @@ import {
   loveQuizFields,
   newspaperFields,
   passwordVaultFields,
+  checkSpinWheel,
   spinWheelFields,
   tarotFields,
   whackAMoleFields,
@@ -223,7 +224,7 @@ export const loveCalculatorDayGameSchema = z.strictObject({
 const dayGame = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fields: F) =>
   z.strictObject({ type: z.literal(type), ...gameCommon, ...fields });
 
-export const spinWheelDayGameSchema = dayGame("spin-wheel", spinWheelFields);
+export const spinWheelDayGameSchema = dayGame("spin-wheel", spinWheelFields).superRefine(checkSpinWheel);
 export const loveQuizDayGameSchema = dayGame("love-quiz", loveQuizFields);
 export const newspaperDayGameSchema = dayGame("newspaper", newspaperFields);
 export const escapeRoomDayGameSchema = dayGame("escape-room", escapeRoomFields).superRefine(checkEscapeRoom);

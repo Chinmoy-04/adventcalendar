@@ -38,6 +38,19 @@ export function spinTarget(current: number, index: number, count: number, turns 
   return base + ((want - now + 360) % 360);
 }
 
+/**
+ * A suspenseful spin: the wheel almost stops at `brink`, still on the slice before the
+ * winner, creeps to `edge`, then tips over to `target`, just inside slice `index`.
+ */
+export function suspenseStops(current: number, index: number, count: number): { brink: number; edge: number; target: number } {
+  const width = 360 / count;
+  // The wheel turns clockwise, so each slice is entered from its far edge.
+  const want = -(index + 1) * width + 0.16 * width;
+  const base = current + 5 * 360;
+  const target = base + ((((want - base) % 360) + 360) % 360);
+  return { brink: target - 0.24 * width, edge: target - 0.19 * width, target };
+}
+
 /** Which slice sits under the pointer at a given rotation. */
 export function sliceAt(rotation: number, count: number): number {
   const width = 360 / count;

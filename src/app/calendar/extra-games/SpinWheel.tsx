@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fillText } from "@/lib/calendar-view";
-import { sliceAt, spinTarget } from "@/lib/games/extra-logic-more";
+import { sliceAt, spinTarget, suspenseStops } from "@/lib/games/extra-logic-more";
 import { heartPath } from "../../scene/heart";
 import shared from "../games/games.module.css";
 import type { ExtraGameProps } from "./ExtraGameHost";
@@ -11,6 +11,9 @@ import styles from "./spin-wheel.module.css";
 const R = 140;
 const SPIN_MS = 4600;
 const SPIN_REDUCED_MS = 700;
+/** A suspenseful spin: slowing to the brink, creeping to the edge, then tipping over. */
+const SUSPENSE_MS = [5400, 1100, 1500] as const;
+const SUSPENSE_TOTAL_MS = SUSPENSE_MS[0] + SUSPENSE_MS[1] + SUSPENSE_MS[2];
 const FADE_MS = 520;
 const FADE_AFTER_MS = 1300;
 const STUDS = 24;
@@ -59,7 +62,7 @@ function labelLines(label: string): string[] {
 
 /**
  * Spin the wheel: it looks random, but lands on the slices in the order written; each is then removed.
- * Decoys fill the wheel but never win.
+ * Decoys fill the wheel but never win. With `suspense`, it nearly stops on the slice before.
  */
 export function SpinWheel({ config, text, reduced, setHint, onComplete }: ExtraGameProps<"spin-wheel">) {
   const total = config.slices.length;
@@ -105,12 +108,26 @@ export function SpinWheel({ config, text, reduced, setHint, onComplete }: ExtraG
   function spin() {
     if (phase !== "ready") return;
     const next = left.indexOf(total - realLeft); // real slices land in the order written
-    const target = spinTarget(rotation, next, left.length, reduced ? 0 : 5);
+    const suspense = config.suspense && !reduced && left.length > 1;
+    const stops = suspense ? suspenseStops(rotation, next, left.length) : null;
+    const target = stops ? stops.target : spinTarget(rotation, next, left.length, reduced ? 0 : 5);
+    if (stops) {
+      const turn = (deg: number) => `rotate(${deg}deg)`;
+      wheelRef.current?.animate(
+        [
+          { transform: turn(rotation), easing: "cubic-bezier(0.12, 0.62, 0.12, 1)" },
+          { transform: turn(stops.brink), offset: SUSPENSE_MS[0] / SUSPENSE_TOTAL_MS, easing: "linear" },
+          { transform: turn(stops.edge), offset: (SUSPENSE_MS[0] + SUSPENSE_MS[1]) / SUSPENSE_TOTAL_MS, easing: "ease-in-out" },
+          { transform: turn(target) },
+        ],
+        { duration: SUSPENSE_TOTAL_MS },
+      );
+    }
     setRotation(target);
     setPhase("spinning");
     setLanded(null);
     if (!reduced) tick(left.length);
-    timers.current.push(setTimeout(() => land(target, left[next]!), reduced ? SPIN_REDUCED_MS : SPIN_MS));
+    timers.current.push(setTimeout(() => land(target, left[next]!), reduced ? SPIN_REDUCED_MS : stops ? SUSPENSE_TOTAL_MS : SPIN_MS));
   }
 
   /** Nudge the pointer each time a slice edge passes under it. */
@@ -172,7 +189,7 @@ export function SpinWheel({ config, text, reduced, setHint, onComplete }: ExtraG
 
   return (
     <div className={styles.spinWheel}>
-      <p className={styles.left}>{fillText(text.wheelLeft, { left: left.length })}</p>
+      {total > 1 && <p className={styles.left}>{fillText(text.wheelLeft, { left: left.length })}</p>}
 
       <div className={styles.stage} data-finished={finished || undefined}>
         <svg viewBox="-160 -170 320 330" className={styles.wheel} aria-hidden="true">
@@ -193,7 +210,7 @@ export function SpinWheel({ config, text, reduced, setHint, onComplete }: ExtraG
             data-spinning={phase === "spinning" || undefined}
             style={{
               transform: `rotate(${rotation}deg)`,
-              transitionDuration: phase === "spinning" ? `${reduced ? SPIN_REDUCED_MS : SPIN_MS}ms` : "0ms",
+              transitionDuration: phase === "spinning" && (reduced || !config.suspense) ? `${reduced ? SPIN_REDUCED_MS : SPIN_MS}ms` : "0ms",
             }}
           >
             {arcs.map(({ slice, a0, a1, weight }) => {

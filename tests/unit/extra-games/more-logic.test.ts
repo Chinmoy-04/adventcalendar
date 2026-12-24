@@ -11,7 +11,7 @@ import {
   sentenceParts,
   shrinkScale,
   sliceAt,
-  spinTarget,
+  spinTarget, suspenseStops,
 } from "@/lib/games/extra-logic-more";
 
 describe("typed answers", () => {
@@ -37,6 +37,22 @@ describe("spin the wheel", () => {
         expect(sliceAt(next + 360 / count / 6, count)).toBe(index);
         expect(sliceAt(next - 360 / count / 6, count)).toBe(index);
         rotation = next;
+      }
+    }
+  });
+
+  it("with suspense, slows on the slice before and only just tips into the chosen one", () => {
+    let rotation = 0;
+    for (let count = 10; count >= 2; count--) {
+      for (let index = 0; index < count; index++) {
+        const { brink, edge, target } = suspenseStops(rotation, index, count);
+        expect(brink - rotation).toBeGreaterThan(4 * 360);
+        expect(edge).toBeGreaterThan(brink);
+        expect(target).toBeGreaterThan(edge);
+        expect(sliceAt(brink, count)).toBe((index + 1) % count);
+        expect(sliceAt(edge, count)).toBe((index + 1) % count);
+        expect(sliceAt(target, count)).toBe(index);
+        rotation = target;
       }
     }
   });

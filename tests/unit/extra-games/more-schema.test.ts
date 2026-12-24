@@ -60,6 +60,7 @@ describe("later extra-game schemas", () => {
 
   it("reject bad values with the field path", () => {
     expect(fieldsOf({ type: "spin-wheel", slices: ["a", "b"].map(slice) })).toEqual(["slices"]);
+    expect(fieldsOf({ type: "spin-wheel", slices: [slice("a")], decoys: ["b", "c"], suspense: true })).toEqual([]);
     expect(
       fieldsOf({
         type: "spin-wheel",

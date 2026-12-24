@@ -10,6 +10,7 @@ import {
   loveQuizFields,
   newspaperFields,
   passwordVaultFields,
+  checkSpinWheel,
   spinWheelFields,
   tarotFields,
   whackAMoleFields,
@@ -235,7 +236,7 @@ export const cassetteSchema = z.strictObject({
 const game = <T extends string, F extends z.core.$ZodLooseShape>(type: T, fields: F) =>
   z.strictObject({ type: z.literal(type), ...common, ...fields });
 
-export const spinWheelSchema = game("spin-wheel", spinWheelFields);
+export const spinWheelSchema = game("spin-wheel", spinWheelFields).superRefine(checkSpinWheel);
 export const loveQuizSchema = game("love-quiz", loveQuizFields);
 export const newspaperSchema = game("newspaper", newspaperFields);
 export const escapeRoomSchema = game("escape-room", escapeRoomFields).superRefine(checkEscapeRoom);
