@@ -349,33 +349,37 @@ export const SHAPES: Record<ConstellationShape, Shape> = {
   /** A rubber duck, side on, facing right: beak, head, back, tail, tummy, and a wing. */
   duck: {
     points: [
-      [0.97, 0.3],
-      [0.72, 0.06],
-      [0.52, 0.24],
-      [0.03, 0.36],
-      [0.15, 0.86],
-      [0.75, 0.88],
-      [0.92, 0.6],
-      [0.45, 0.58],
+      [0.38, 0.12],
+      [0.62, 0],
+      [0.76, 0.2],
+      [1, 0.28],
+      [0.72, 0.44],
+      [0.95, 0.66],
+      [0.74, 0.94],
+      [0.3, 0.94],
+      [0, 0.46],
+      [0.4, 0.4],
     ],
     edges: [
       [0, 1],
       [1, 2],
       [2, 3],
       [3, 4],
+      [2, 4],
       [4, 5],
       [5, 6],
-      [6, 0],
-      [3, 7],
-      [7, 6],
+      [6, 7],
+      [7, 8],
+      [8, 9],
+      [9, 0],
     ],
   },
 };
 
 export const SKY = 300;
-const BOX = 220;
+export const BOX = 220;
 
-export type Sky = { stars: { x: number; y: number }[]; edges: [number, number][] };
+export type Sky = { stars: { x: number; y: number }[]; edges: [number, number][]; /** How far the shape is turned, in radians. */ turn: number };
 
 function segmentDistance(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
   const dx = b.x - a.x;
@@ -413,6 +417,7 @@ export function layoutSky(shape: ConstellationShape, fillers: number, rand: Rand
   return {
     stars: order.map((old) => stars[old]!),
     edges: edges.map(([a, b]) => [newIndex.get(a)!, newIndex.get(b)!]),
+    turn,
   };
 }
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { fillText } from "@/lib/calendar-view";
 import type { ConstellationShape } from "@/lib/contracts/extra-games-new";
-import { SKY, edgeKey, layoutSky, pickOne, type Sky } from "@/lib/games/extra-logic-new";
+import { BOX, SKY, edgeKey, layoutSky, pickOne, type Sky } from "@/lib/games/extra-logic-new";
 import { GameProgress } from "../games/GameHost";
 import shared from "../games/games.module.css";
 import type { ExtraGameProps } from "./ExtraGameHost";
@@ -30,6 +30,28 @@ const WRONG = [
 ];
 
 const HIT = 25;
+
+/** The rubber duck that lights up behind its finished stars, drawn in the shape's unit square (×100). */
+function DuckArt({ turn }: { turn: number }) {
+  return (
+    <g
+      transform={`translate(${SKY / 2} ${SKY / 2}) rotate(${(turn * 180) / Math.PI}) scale(${BOX / 100}) translate(-50 -50)`}
+      aria-hidden="true"
+      data-testid="stars-art"
+    >
+      <g className={styles.art}>
+        <path
+          d="M0 46 C3 72 14 94 30 94 L74 94 C90 94 99 80 95 66 C92 54 82 50 72 44 C80 37 82 28 76 20 C73 6 68 0 62 0 C50 -2 40 4 38 12 C34 22 36 32 40 40 C30 50 12 54 0 46 Z"
+          fill="#f6c945"
+        />
+        <path d="M26 62 C36 55 54 58 62 66 C58 82 34 84 26 62 Z" fill="#e0a92c" />
+        <path d="M76 20 Q90 20 100 28 Q90 42 72 44 Q80 32 76 20 Z" fill="#ec7a34" />
+        <circle cx="62" cy="17" r="4" fill="#2a1c06" />
+        <circle cx="63.4" cy="15.6" r="1.3" fill="#fff" />
+      </g>
+    </g>
+  );
+}
 
 /**
  * Connect our stars: draw lines from star to star (tap two, or drag from one
@@ -162,6 +184,7 @@ export function Constellations({ config, text, reduced, setHint, mistake, onComp
           <circle key={i} cx={(i * 61 + 7) % SKY} cy={(i * 97 + 31) % SKY} r={i % 4 ? 0.6 : 1} className={styles.dust} />
         ))}
 
+        {complete && list[index]!.shape === "duck" && <DuckArt turn={sky.turn} />}
         {peek &&
           sky.edges.map(([a, b]) => (
             <line key={`p${a}-${b}`} x1={sky.stars[a]!.x} y1={sky.stars[a]!.y} x2={sky.stars[b]!.x} y2={sky.stars[b]!.y} className={styles.peek} data-peek />
