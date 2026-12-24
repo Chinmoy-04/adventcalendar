@@ -964,7 +964,7 @@ game:
 
 ### Decode my thoughts (`decode-thoughts`)
 
-A sentence, revealed one thought at a time. A thought is a plain word, a scrambled word to tap back into order, or 1 to 3 pictures that sound like the word ("picture sums": bee + leaf = believe). A wrong decode gets a funny line.
+A sentence, revealed one thought at a time. A thought is a plain word, a scrambled word to tap back into order, or 1 to 3 pictures that sound like the word ("picture sums": bee + leaf = believe). A wrong decode gets a funny line. At the end the whole sentence appears word by word, with the last word the biggest, so put your punchline there.
 
 ```yaml
 game:
@@ -988,6 +988,7 @@ game:
 | `picture` | 1 to 3 pictures. Each is a built-in one (`eye`, `ewe`, `bee`, `tea`, `sea`, `pear`, `knot`, `deer`, `heart`, `leaf`, `can`, `log`, `moon`, `ring`, `sun`, `rose`) or your own image, `{ file: "us.jpg", alt: "Us" }` (in `media/`). Mix them freely: `[eye, { file: "lamb.jpg", alt: "A lamb" }]`. |
 | `also` | Optional other answers you'd accept. |
 | `wrong` | Optional funny line for a wrong decode. |
+| `after` | Optional punctuation after the word, e.g. `","`. |
 | `reveal` | **Required.** What you say once it's decoded. |
 
 ---

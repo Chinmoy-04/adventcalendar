@@ -38,6 +38,7 @@ export const NEW_TEXT = {
   decodeClear: "Start the word again",
   decodeSentence: "Decoded so far",
   decodeProgress: "{done} of {total} thoughts",
+  decodeTakeBack: "Take back {letter}",
 
   wishIntro: "Every star here is a wish about you. Tap one to send it shooting. Careful: not everything that twinkles is a star.",
   wishProgress: "{made} of {total} wishes",
@@ -182,6 +183,7 @@ export const decodeThoughtsFields = {
           picture: z.array(pictureClue).min(1).max(3).optional(),
           also: z.array(line).max(6).default([]),
           wrong: line.max(160).optional(),
+          after: line.max(3).optional(),
         })
         .refine((t) => !(t.scramble && t.picture), "A thought is either scrambled or a picture, not both")
         .refine((t) => !t.scramble || /^[A-Za-z]{3,10}$/.test(t.word), {

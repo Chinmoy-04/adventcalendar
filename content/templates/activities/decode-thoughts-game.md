@@ -10,6 +10,7 @@ game:
   # Pictures: eye, ewe, bee, tea, sea, pear, knot, deer, heart, leaf, can, log, moon, ring, sun, rose,
   # or your own image in media/: picture: [eye, { file: "[[lamb.jpg]]", alt: "[[A lamb]]" }]
   # `also` lists other accepted answers; `wrong` is a funny line for a wrong decode. Wrong decodes get a funny line.
+  # `after` adds a comma or a dot after a word. The last word is shown biggest at the end.
   type: decode-thoughts
   title: "Decode my thoughts"
   thoughts:

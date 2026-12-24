@@ -15,21 +15,22 @@ export function PictureIcon({ icon, fill, line }: { icon: Icon; fill: string; li
           ))}
         </g>
       );
-    case "ewe":
+    case "ewe": // front on, with a bow: a girl sheep
       return (
         <g>
-          {[
-            [-8, -2],
-            [0, -6],
-            [8, -2],
-            [-6, 5],
-            [4, 5],
-          ].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r="7" className={line} fill="#fff" />
-          ))}
-          <ellipse cx="13" cy="-7" rx="5" ry="6.5" className={fill} />
-          <circle cx="14.5" cy="-8" r="1" fill="#fff" />
-          <path d="M-5 11 L-5 17 M5 11 L5 17" className={line} />
+          <path d="M-5 11 L-5 18 M5 11 L5 18" className={line} />
+          {Array.from({ length: 9 }, (_, i) => {
+            const a = (i / 9) * Math.PI * 2 - Math.PI / 2;
+            return <circle key={i} cx={Math.cos(a) * 11} cy={Math.sin(a) * 9} r="5.4" className={line} style={{ fill: "#fff" }} />;
+          })}
+          <ellipse rx="12" ry="10" fill="#fff" />
+          <path d="M-6 -2 C -14 -5 -14 3 -6 2 Z M6 -2 C 14 -5 14 3 6 2 Z" className={fill} />
+          <path d="M-6 -3 C -6 -8 6 -8 6 -3 L4.5 6 C 3 9.5 -3 9.5 -4.5 6 Z" className={fill} />
+          <circle cx="-2.8" cy="-0.5" r="1.2" fill="#2a1c06" />
+          <circle cx="2.8" cy="-0.5" r="1.2" fill="#2a1c06" />
+          <path d="M-1.4 4.4 L0 5.6 L1.4 4.4" fill="none" stroke="#2a1c06" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M0 -9 L-7 -13 L-7 -5 Z M0 -9 L7 -13 L7 -5 Z" fill="#b8323f" />
+          <circle cy="-9" r="1.8" fill="#8e2430" />
         </g>
       );
     case "bee":
