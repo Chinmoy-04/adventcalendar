@@ -6,6 +6,7 @@ title: "Flip book"
 cover:
   title: "A sample book"
   subtitle: "Neutral fixture"
+music: fixture-tape.wav
 pages:
   - file: fixture-memory-a.png
     alt: "Gold heart"

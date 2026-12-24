@@ -1113,6 +1113,7 @@ game:
 | Setting | Rules |
 |---|---|
 | `cover` | **Required.** `title`, and an optional `subtitle`. |
+| `music` | Optional audio file (`.mp3`, `.m4a` or `.ogg`, in `media/`). It plays on repeat from the moment the cover is opened, in place of the piano, with a small mute button on the corner of the book. It stays silent if sound is muted in Sound & settings. |
 | `pages` | **Required.** 2 to 24 pages. A page is either one photo (`file`, `alt`, optional `caption` and `date`), or `items:` with 1 to 4 things on it. Put the photos in `media/`; each photo may appear only once in the book. |
 | photo item | `file`, `alt`, optional `caption` (up to 200 characters) and `date`. |
 | note item | `text`: up to 300 characters, written on a little lined card. |

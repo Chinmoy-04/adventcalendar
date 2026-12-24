@@ -25,7 +25,10 @@ function referencedFiles(day: AvailableDay): Set<string> {
   if (game?.type === "decode-thoughts") {
     for (const t of game.thoughts) for (const p of t.picture ?? []) if (typeof p !== "string") files.add(p.file);
   }
-  if (game?.type === "flip-book") for (const page of game.pages) for (const item of page.items) if ("file" in item) files.add(item.file);
+  if (game?.type === "flip-book") {
+    for (const page of game.pages) for (const item of page.items) if ("file" in item) files.add(item.file);
+    if (game.music) files.add(game.music);
+  }
   return files;
 }
 

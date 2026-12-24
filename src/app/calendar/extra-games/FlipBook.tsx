@@ -52,7 +52,7 @@ function Closer({ photo, url, closeLabel, onClose }: { photo: Photo; url: string
  * page holds 1–4 photos, notes and songs, scattered and taped like a real
  * memory book. A song sticker plays its YouTube song in a little player.
  * The last right-hand page is sealed with wax; breaking it reveals the
- * message. Arrow keys, swipes or the buttons turn the pages.
+ * message. With `music`, a recording plays over the whole book. Arrow keys, swipes or the buttons turn the pages.
  */
 export function FlipBook({ config, text, reduced, media, setHint, onComplete }: ExtraGameProps<"flip-book">) {
   const pages = config.pages;
@@ -69,6 +69,12 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
   /** Landscape photos, once loaded: their frames are wide too, so nobody at the edge is cropped out. */
   const [wide, setWide] = useState<ReadonlySet<string>>(() => new Set());
   const swipe = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const opened = useRef(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const musicUrl = config.music ? media(config.music) : null;
+  // The book's own music waits while a song sticker plays.
+  const musicPlaying = musicOn && playing === null;
 
   useEffect(() => setHint(null), [setHint]);
   useEffect(() => {
@@ -76,13 +82,47 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
     const id = setTimeout(() => setTurning(null), reduced ? 0 : 800);
     return () => clearTimeout(id);
   }, [turning, reduced]);
-  // The piano steps aside while a song plays.
-  useEffect(() => sceneAudio.setYielded(playing !== null), [playing]);
+  // The piano steps aside while a song or the book's music plays.
+  useEffect(() => sceneAudio.setYielded(playing !== null || musicOn), [playing, musicOn]);
+  // Also starts music whose file arrived only after the cover was opened, and rests while the tab is hidden.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !musicUrl) return;
+    const sync = () => {
+      if (musicPlaying && document.visibilityState === "visible") startMusic();
+      else audio.pause();
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      audio.pause();
+    };
+  }, [musicPlaying, musicUrl]);
   useEffect(() => () => sceneAudio.setYielded(false), []);
+
+  function startMusic() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.7;
+    audio.play().catch((e: unknown) => {
+      // The browser refused: the button then offers to turn it on.
+      if (e instanceof DOMException && e.name === "NotAllowedError") setMusicOn(false);
+    });
+  }
+
+  function toggleMusic(on: boolean) {
+    setMusicOn(on);
+    if (on && musicUrl) startMusic(); // straight from the tap, which phones insist on
+  }
 
   function turn(dir: 1 | -1) {
     const to = spread + dir;
     if (to < 0 || to > last) return;
+    if (config.music && !opened.current) {
+      opened.current = true;
+      if (sceneAudio.musicAllowed) toggleMusic(true);
+    }
     setPlaying(null);
     setCloser(null);
     setTurning((t) => ({ from: spread, dir, n: (t?.n ?? 0) + 1 }));
@@ -256,6 +296,21 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
             </div>
           )}
         </div>
+
+        {config.music && spread > 0 && (
+          <button
+            type="button"
+            className={styles.music}
+            onClick={() => toggleMusic(!musicOn)}
+            aria-label={musicOn ? text.flipMusicOff : text.flipMusicOn}
+            data-testid="flip-music-toggle"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" className={styles.speaker} />
+              <path d={musicOn ? "M15 9a4.2 4.2 0 0 1 0 6M17.6 6.6a7.6 7.6 0 0 1 0 10.8" : "M15.5 9.5l5 5M20.5 9.5l-5 5"} />
+            </svg>
+          </button>
+        )}
       </div>
 
       {closer && <Closer photo={closer} url={media(closer.file)} closeLabel={text.flipClose} onClose={() => setCloser(null)} />}
@@ -300,6 +355,8 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
       <p className={styles.pageNo} aria-live="polite" data-testid="flip-page-no">
         {pageNo}
       </p>
+
+      {config.music && <audio ref={audioRef} src={musicUrl ?? undefined} loop preload="auto" data-testid="flip-music" />}
 
       <div className={shared.bar}>
         {spread > 0 && (

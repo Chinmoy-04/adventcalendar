@@ -226,6 +226,7 @@ describe("contracts", () => {
     // Day games take no `text:` overrides.
     const config = parse(readFileSync(path.join(EXTRA_FIXTURES, name), "utf8"));
     delete config.text;
+    delete config.music; // the flip book's sample is a .wav too
     const result = dayGameSchema.safeParse(config);
     expect(result.error?.issues ?? []).toEqual([]);
   });

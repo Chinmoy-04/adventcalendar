@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { buildWordSearch, seededRand, youtubeId } from "@/lib/games/extra-logic-new";
-import { photoFileSchema } from "./media-files";
+import { audioFileSchema, photoFileSchema } from "./media-files";
 
 /**
  * The eight newest extra games, and the hearts (lives) that the staked games
@@ -70,6 +70,8 @@ export const NEW_TEXT = {
   flipPlay: "Play {title}",
   flipPlayer: "Now playing: {title}",
   flipClose: "Close",
+  flipMusicOn: "Turn the music on",
+  flipMusicOff: "Turn the music off",
   flipEnlarge: "Look closer: {alt}",
   flipOpenSeal: "Break the seal",
   flipCover: "Open the book",
@@ -288,6 +290,8 @@ export type FlipItem = z.infer<typeof flipPhoto> | z.infer<typeof flipSong> | z.
 
 export const flipBookFields = {
   cover: z.strictObject({ title: line.max(60), subtitle: line.max(80).optional() }),
+  /** A recording that plays, on repeat, from the moment the cover is opened. */
+  music: audioFileSchema.optional(),
   /** Each page is 1–4 photos, songs and notes, scattered like a scrapbook; a single photo on its own still works. */
   pages: z
     .array(

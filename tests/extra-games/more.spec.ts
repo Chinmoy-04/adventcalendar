@@ -727,6 +727,28 @@ test.describe("details", () => {
     await expect(page.getByTestId("flip-page-no")).toHaveText("Pages 3–4 of 4");
   });
 
+  test("the flip book's music starts with the cover, waits for a song, and can be turned off", async ({ page }) => {
+    await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<html></html>" }));
+    await open(page, "flip-book", "&reduced=1");
+    const paused = () => page.getByTestId("flip-music").evaluate((a: HTMLAudioElement) => a.paused);
+    expect(await paused()).toBe(true);
+    await expect(page.getByTestId("flip-music-toggle")).toHaveCount(0);
+    await page.getByTestId("flip-next").click();
+    await expect.poll(paused).toBe(false);
+    await page.getByTestId("flip-next").click();
+    expect(await paused()).toBe(false);
+    await page.getByTestId("flip-song").click();
+    await expect.poll(paused).toBe(true);
+    await page.getByTestId("flip-player-close").click();
+    await expect.poll(paused).toBe(false);
+    await page.getByRole("button", { name: "Turn the music off" }).click();
+    await expect.poll(paused).toBe(true);
+    await page.getByTestId("flip-next").click();
+    expect(await paused()).toBe(true);
+    await page.getByRole("button", { name: "Turn the music on" }).click();
+    await expect.poll(paused).toBe(false);
+  });
+
   test("the flip book plays a song in a visible YouTube player, and a photo can be looked at closely", async ({ page }) => {
     await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "<html></html>" }));
     await open(page, "flip-book", "&reduced=1");

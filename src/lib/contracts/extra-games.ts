@@ -252,7 +252,7 @@ export const decodeThoughtsSchema = game("decode-thoughts", decodeThoughtsFields
 export const wishStarsSchema = game("wish-stars", wishStarsFields);
 export const constellationsSchema = game("constellations", constellationsFields);
 export const mazeSchema = game("maze", mazeFields).superRefine(checkMaze);
-export const flipBookSchema = game("flip-book", flipBookFields);
+export const flipBookSchema = game("flip-book", { ...flipBookFields, music: extraAudioFileSchema.optional() });
 export const findItSchema = game("find-it", findItFields).superRefine(checkFindIt);
 
 export const extraGameConfigSchema = z.discriminatedUnion("type", [
@@ -304,9 +304,10 @@ export function extraMediaFiles(config: ExtraGameConfig): { file: string; field:
     return [config.start && { file: config.start.file, field: "start.file" }, config.end && { file: config.end.file, field: "end.file" }].filter((m) => !!m);
   }
   if (config.type === "flip-book") {
-    return config.pages.flatMap((p, i) =>
+    const photos = config.pages.flatMap((p, i) =>
       p.items.flatMap((item, k) => ("file" in item ? [{ file: item.file, field: "single" in p ? `pages.${i}.file` : `pages.${i}.items.${k}.file` }] : [])),
     );
+    return config.music ? [...photos, { file: config.music, field: "music" }] : photos;
   }
   return [];
 }

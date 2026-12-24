@@ -13,6 +13,7 @@ game:
   cover:
     title: "[[Book title]]"
     subtitle: "[[Optional subtitle]]"
+  # music: "[[song.mp3]]"          # optional; plays on repeat once the cover is opened
   pages:
     - file: "[[photo-1.jpg]]"
       alt: "[[What the photo shows]]"

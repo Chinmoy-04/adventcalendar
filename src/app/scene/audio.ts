@@ -34,6 +34,7 @@ class SceneAudio {
   private fxBus!: GainNode;
   private reverb!: ConvolverNode;
   private settings: AudioSettings = { music: false, effects: false, muted: false };
+  private configured = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextTime = 0;
   private step = 0;
@@ -104,12 +105,18 @@ class SceneAudio {
     return true;
   }
 
+  /** Whether music may play: not when it has been muted or turned off in Sound & settings. */
+  get musicAllowed(): boolean {
+    return !this.configured || (this.settings.music && !this.settings.muted);
+  }
+
   get running(): boolean {
     return this.ctx?.state === "running";
   }
 
   configure(next: AudioSettings) {
     this.settings = next;
+    this.configured = true;
     if (this.ctx) this.apply();
   }
 

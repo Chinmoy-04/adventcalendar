@@ -96,6 +96,7 @@ export function mediaReferences(day: Pick<DayFrontmatter, "media" | "game">): { 
     if (game.end) refs.push({ field: "game.end.file", file: game.end.file });
   }
   if (game?.type === "flip-book") {
+    if (game.music) refs.push({ field: "game.music", file: game.music });
     game.pages.forEach((page, i) =>
       page.items.forEach(
         (item, k) => "file" in item && refs.push({ field: "single" in page ? `game.pages.${i}.file` : `game.pages.${i}.items.${k}.file`, file: item.file }),

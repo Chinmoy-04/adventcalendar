@@ -188,7 +188,7 @@ export function DayStage({
               : game?.type === "decode-thoughts"
                 ? game.thoughts.flatMap((t) => (t.picture ?? []).flatMap((p) => (typeof p === "string" ? [] : [p.file])))
                 : game?.type === "flip-book"
-                  ? game.pages.flatMap((page) => page.items.flatMap((item) => ("file" in item ? [item.file] : [])))
+                  ? [...(game.music ? [game.music] : []), ...game.pages.flatMap((page) => page.items.flatMap((item) => ("file" in item ? [item.file] : [])))]
                   : [];
   const wholeUrl = useWholeFileUrls(day, wholeFiles);
 

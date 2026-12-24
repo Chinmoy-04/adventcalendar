@@ -112,6 +112,10 @@ describe("newest extra-game schemas", () => {
   it("list the flip book's photos as media", () => {
     const book = extraGameConfigSchema.parse({ type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), page("b.png")], seal: { message: "m" } });
     expect(extraMediaFiles(book).map((m) => m.field)).toEqual(["pages.0.file", "pages.1.file"]);
+    expect(extraMediaFiles({ ...book, music: "song.mp3" } as typeof book).at(-1)).toEqual({ file: "song.mp3", field: "music" });
+    const day = { type: "flip-book", cover: { title: "t" }, pages: [page("a.png"), page("b.png")], seal: { message: "m" } };
+    expect(dayGameSchema.safeParse({ ...day, music: "song.mp3" }).success).toBe(true);
+    expect(dayGameSchema.safeParse({ ...day, music: "song.png" }).success).toBe(false);
   });
 
   it("are all accepted as a day's game, without text overrides", () => {
