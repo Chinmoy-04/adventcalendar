@@ -16,6 +16,37 @@ type Slot = { kind: "cover" } | { kind: "empty" } | { kind: "blank" } | { kind: 
 type Song = Extract<FlipItem, { song: string }>;
 type Photo = Extract<FlipItem, { file: string }>;
 
+/** One photo, as large as the screen allows. A modal, so the page's edges don't clip it. */
+function Closer({ photo, url, closeLabel, onClose }: { photo: Photo; url: string | null; closeLabel: string; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={styles.closer}
+      aria-label={photo.alt}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
+      {url ? <img src={url} alt={photo.alt} /> : <span className={styles.blank} />}
+      {photo.caption && <p>{photo.caption}</p>}
+      <button type="button" className={shared.primary} onClick={onClose} autoFocus>
+        {closeLabel}
+      </button>
+    </dialog>
+  );
+}
+
 /**
  * Flip book: a scrapbook of us. The cover opens onto two-page spreads; each
  * page holds 1–4 photos, notes and songs, scattered and taped like a real
@@ -35,6 +66,8 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
   const [broken, setBroken] = useState(false);
   const [playing, setPlaying] = useState<Song | null>(null);
   const [closer, setCloser] = useState<Photo | null>(null);
+  /** Landscape photos, once loaded: their frames are wide too, so nobody at the edge is cropped out. */
+  const [wide, setWide] = useState<ReadonlySet<string>>(() => new Set());
   const swipe = useRef<number | null>(null);
 
   useEffect(() => setHint(null), [setHint]);
@@ -63,10 +96,8 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.key === "Escape" && (playing || closer)) {
-      setPlaying(null);
-      setCloser(null);
-    } else if (e.key === "ArrowRight") turn(1);
+    if (e.key === "Escape" && playing) setPlaying(null);
+    else if (e.key === "ArrowRight") turn(1);
     else if (e.key === "ArrowLeft") turn(-1);
     else return;
     e.preventDefault();
@@ -110,7 +141,7 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
     }
     const url = media(it.file);
     return (
-      <figure key={k} className={styles.photo} style={place} data-fastener={spot.fastener} data-testid="flip-photo">
+      <figure key={k} className={styles.photo} style={place} data-fastener={spot.fastener} data-wide={wide.has(it.file) || undefined} data-testid="flip-photo">
         <button type="button" className={styles.photoButton} onClick={() => setCloser(it)} aria-label={fillText(text.flipEnlarge, { alt: it.alt })}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
           {url ? <img src={url} alt={it.alt} /> : <span className={styles.blank} />}
@@ -225,16 +256,28 @@ export function FlipBook({ config, text, reduced, media, setHint, onComplete }: 
             </div>
           )}
         </div>
+      </div>
 
-        {closer && (
-          <div className={styles.closer} role="dialog" aria-label={closer.alt}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL */}
-            {media(closer.file) ? <img src={media(closer.file)!} alt={closer.alt} /> : <span className={styles.blank} />}
-            {closer.caption && <p>{closer.caption}</p>}
-            <button type="button" className={shared.secondary} onClick={() => setCloser(null)} autoFocus>
-              {text.flipClose}
-            </button>
-          </div>
+      {closer && <Closer photo={closer} url={media(closer.file)} closeLabel={text.flipClose} onClose={() => setCloser(null)} />}
+
+      {/* Every photo loads up front, so no page turns to an empty frame. */}
+      <div hidden>
+        {pages.flatMap((p) =>
+          p.items.map((it) => {
+            const url = "file" in it ? media(it.file) : null;
+            if (!("file" in it) || !url) return null;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element -- a short-lived private media URL
+              <img
+                key={it.file}
+                src={url}
+                alt=""
+                onLoad={({ currentTarget: img }) => {
+                  if (img.naturalWidth > img.naturalHeight) setWide((w) => new Set(w).add(it.file));
+                }}
+              />
+            );
+          }),
         )}
       </div>
 
