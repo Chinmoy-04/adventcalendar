@@ -253,6 +253,124 @@
   }
 }
 
+/* The points a bop is worth, floating up from its burrow. */
+.float {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: -16px;
+  translate: -50% 0;
+  padding: 1px 10px;
+  border: 1px solid var(--trim);
+  border-radius: 999px;
+  background: var(--content-surface);
+  color: var(--content-accent);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: float 900ms ease-out both;
+}
+
+.float[data-bad] {
+  border-color: #1f1c1a;
+  background: #1f1c1a;
+  color: #f2ead8;
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+    translate: -50% 12px;
+  }
+  20% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  35%,
+  65% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: -50% -18px;
+  }
+}
+
+@keyframes floatStill {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* A little mallet swings in from the right on every bop. */
+.mallet {
+  position: absolute;
+  z-index: 1;
+  right: -12%;
+  top: -4%;
+  width: 62%;
+  pointer-events: none;
+  transform-origin: 90% 100%;
+  animation: swing 340ms ease-in both;
+}
+
+.malletHandle {
+  fill: #8a5a2b;
+}
+
+.malletHead {
+  fill: #a3243b;
+  stroke: var(--trim-highlight);
+  stroke-width: 1.5;
+}
+
+.malletHeart {
+  fill: var(--trim-highlight);
+}
+
+@keyframes swing {
+  0% {
+    opacity: 1;
+    rotate: 35deg;
+  }
+  45% {
+    opacity: 1;
+    rotate: -42deg;
+  }
+  70% {
+    opacity: 1;
+    rotate: -34deg;
+  }
+  100% {
+    opacity: 0;
+    rotate: -20deg;
+  }
+}
+
+/* Bopping the decoy shakes the whole field. */
+.field:has(.hole[data-bopped] .frame[data-kind="coal"]) {
+  animation: shake 380ms ease-in-out;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
 .startCover {
   position: absolute;
   inset: 0;
@@ -336,8 +454,17 @@
 [data-reduced] .hole[data-bopped] .frame,
 [data-reduced] .streak,
 [data-reduced] .sparkle,
-[data-reduced] .toast {
-  animation: none;
+[data-reduced] .toast,
+[data-reduced] .field {
+  animation: none !important;
+}
+
+[data-reduced] .mallet {
+  display: none;
+}
+
+[data-reduced] .float {
+  animation-name: floatStill;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,7 +476,16 @@
   .hole[data-bopped] .frame,
   .streak,
   .sparkle,
-  .toast {
-    animation: none;
+  .toast,
+  .field {
+    animation: none !important;
+  }
+
+  .mallet {
+    display: none;
+  }
+
+  .float {
+    animation-name: floatStill;
   }
 }

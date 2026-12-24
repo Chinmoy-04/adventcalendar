@@ -808,20 +808,29 @@ export const ROUND_PACE = [1, 0.78, 0.62, 0.52, 0.45] as const;
 
 export type Popper = { kind: "photo"; photo: number } | { kind: "coal" } | { kind: "golden" };
 
-/** What pops up next, and where: a photo not yet bopped this round, sometimes a lump of coal, once a round a golden heart. */
+/** How many decoys, on average, pop up beside a photo in each round: 1.4 is always one, and a second 40% of the time. */
+const DECOYS_BESIDE = [0.4, 0.8, 1.4, 1.7, 2] as const;
+
+/**
+ * What pops up next, and where: a photo not yet bopped this round, sometimes a lump of coal, once a round a golden heart.
+ * `beside` lists holes where decoys pop up at the same time, more of them each round.
+ */
 export function nextPopper(
-  state: { hit: readonly boolean[]; lastHole: number | null; decoys: boolean; goldenUsed: boolean },
+  state: { hit: readonly boolean[]; lastHole: number | null; decoys: boolean; goldenUsed: boolean; round: number },
   holes: number,
   rand: Rand = Math.random,
-): { hole: number; popper: Popper } | null {
+): { hole: number; popper: Popper; beside: number[] } | null {
   const waiting = state.hit.flatMap((h, i) => (h ? [] : [i]));
   if (!waiting.length) return null;
   const spots = [...Array(holes).keys()].filter((h) => h !== state.lastHole);
   const hole = pick(spots, rand);
   const roll = rand();
-  if (state.decoys && roll < 0.22) return { hole, popper: { kind: "coal" } };
-  if (!state.goldenUsed && roll > 0.93) return { hole, popper: { kind: "golden" } };
-  return { hole, popper: { kind: "photo", photo: pick(waiting, rand) } };
+  if (state.decoys && roll < 0.3) return { hole, popper: { kind: "coal" }, beside: [] };
+  const want = state.decoys ? DECOYS_BESIDE[state.round]! : 0;
+  const count = Math.floor(want) + (rand() < want % 1 ? 1 : 0);
+  const beside = shuffle(spots.filter((h) => h !== hole), rand).slice(0, count);
+  if (!state.goldenUsed && roll > 0.93) return { hole, popper: { kind: "golden" }, beside };
+  return { hole, popper: { kind: "photo", photo: pick(waiting, rand) }, beside };
 }
 
 /** Points for a bop: photos are worth more on a streak; the golden heart is a bonus. */
@@ -837,6 +846,6 @@ export function scoreRank(score: number, photos: number, rounds: number): string
   const share = score / best;
   if (share >= 0.85) return "Certified heart-bopper. Frame this.";
   if (share >= 0.6) return "Very good bopping. Suspiciously good.";
-  if (share >= 0.35) return "Respectable. The coal is scared of you.";
+  if (share >= 0.35) return "Respectable. The burrows are scared of you.";
   return "You bopped with love, and that's what counts.";
 }

@@ -545,6 +545,7 @@ test.describe("details", () => {
   });
 
   test("whack-a-mole: a custom decoy pops up as its picture, and bopping it says its own line", async ({ page }) => {
+    await page.addInitScript(() => (Math.random = () => 0.1)); // a decoy every time, before the hearts run out
     await open(page, "whack-a-mole");
     await page.getByTestId("whack-start").click();
     const decoy = page.locator('[data-up][data-kind="coal"]');

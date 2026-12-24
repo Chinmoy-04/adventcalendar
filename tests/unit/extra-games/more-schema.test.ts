@@ -47,6 +47,8 @@ describe("later extra-game schemas", () => {
     ).toMatchObject({
       speed: "gentle",
     });
+    // A photo's message is optional.
+    expect(fieldsOf({ type: "whack-a-mole", photos: ["a.png", "b.png", "c.png"].map((file) => ({ file, alt: "x" })) })).toEqual([]);
     const custom = extraGameConfigSchema.parse({
       type: "whack-a-mole",
       photos: ["a.png", "b.png", "c.png"].map(photo),

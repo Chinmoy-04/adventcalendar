@@ -5,6 +5,7 @@ status: draft
 title: "[[Optional title]]"
 game:
   # Whack-a-mole — 3 to 9 photos. Bop every photo once a round; each round is faster.
+  # Each photo's message is optional: without one, a bop just shows its points.
   # Letting a photo escape or bopping a lump of coal costs a heart. Streaks multiply the points.
   # speed: gentle, normal or lively. rounds: 1 to 5. decoys: true or false.
   # Optional: your own picture instead of the coal, with its own lines when bopped:

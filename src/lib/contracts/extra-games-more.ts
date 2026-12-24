@@ -94,6 +94,7 @@ export const MORE_TEXT = {
   whackGolden: "Bop the golden heart",
   whackDecoy: "A lump of coal",
   whackFound: "Messages found",
+  whackMissed: "Missed!",
   whackFinal: "Final score: {score}",
 
   vaultIntro: "Answer every question to open the vault.",
@@ -482,7 +483,8 @@ export const whackAMoleFields = {
       z.strictObject({
         file: photoFileSchema,
         alt: z.string().trim().min(1, "Describe the photo for screen readers"),
-        message: line.max(160),
+        /** Shown the first time it is bopped; without one, a bop just shows its points. */
+        message: line.max(160).optional(),
       }),
     )
     .min(3, "Use at least 3 photos")

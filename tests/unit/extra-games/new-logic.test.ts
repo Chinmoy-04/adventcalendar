@@ -308,7 +308,7 @@ describe("whack-a-mole", () => {
     let lastHole: number | null = null;
     let goldenUsed = false;
     for (let turn = 0; turn < 400; turn++) {
-      const pop = nextPopper({ hit, lastHole, decoys: true, goldenUsed }, 9, rand);
+      const pop = nextPopper({ hit, lastHole, decoys: true, goldenUsed, round: 0 }, 9, rand);
       if (!pop) break;
       expect(pop.hole).not.toBe(lastHole);
       lastHole = pop.hole;
@@ -322,7 +322,25 @@ describe("whack-a-mole", () => {
       }
     }
     expect(hit.every(Boolean)).toBe(true);
-    expect(nextPopper({ hit, lastHole, decoys: true, goldenUsed }, 9, rand)).toBeNull();
+    expect(nextPopper({ hit, lastHole, decoys: true, goldenUsed, round: 0 }, 9, rand)).toBeNull();
+  });
+
+  it("pops more decoys beside a photo each round, in other holes, and none when decoys are off", () => {
+    const rand = seededRand(4);
+    const beside = (round: number, decoys = true) => {
+      let total = 0;
+      for (let i = 0; i < 300; i++) {
+        const pop = nextPopper({ hit: [false, false, false], lastHole: 4, decoys, goldenUsed: true, round }, 9, rand)!;
+        expect(new Set([4, pop.hole, ...pop.beside]).size).toBe(2 + pop.beside.length);
+        if (pop.popper.kind === "coal") expect(pop.beside).toEqual([]);
+        total += pop.beside.length;
+      }
+      return total;
+    };
+    const counts = [0, 1, 2, 3, 4].map((round) => beside(round));
+    expect(counts).toEqual([...counts].sort((a, b) => a - b));
+    expect(counts[0]).toBeGreaterThan(0);
+    expect(beside(4, false)).toBe(0);
   });
 
   it("scores streaks higher, the golden heart as a bonus, and coal as a loss", () => {

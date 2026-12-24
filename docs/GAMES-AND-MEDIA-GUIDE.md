@@ -841,7 +841,7 @@ game:
 
 ### Whack-a-mole (`whack-a-mole`)
 
-Your photos pop up from snowy burrows, round after round, each round faster. Bop each photo once a round to collect its message. Streaks multiply the points, a golden photo is worth extra, and bopping a lump of coal or letting a photo escape costs a heart.
+Your photos pop up from snowy burrows, round after round, each round faster. Bop each photo once a round; the points float up, along with its message if it has one. Streaks multiply the points, a golden photo is worth extra, and bopping a lump of coal or letting a photo escape costs a heart.
 
 ```yaml
 game:
@@ -870,10 +870,10 @@ game:
 
 | Setting | Rules |
 |---|---|
-| `photos` | **Required.** 3 to 9. Each has `file`, `alt` and a `message` (up to 160 characters). |
+| `photos` | **Required.** 3 to 9. Each has `file`, `alt` and an optional `message` (up to 160 characters). Without messages, a bop just shows its points. |
 | `speed` | Optional: `gentle` (the default), `normal` or `lively`. Each round is quicker than the last. |
 | `rounds` | Optional, 1 to 5 (default 3). |
-| `decoys` | Optional, default `true`: lumps of coal pop up too. `false` leaves them out. |
+| `decoys` | Optional, default `true`: lumps of coal pop up too, on their own and beside the photos, more each round. `false` leaves them out. |
 | `decoy` | Optional. Your own picture in place of the coal (only when `decoys` is on): `file` (in `media/`), `alt`, and optional `lines`, 1 to 6 funny lines shown when it's bopped (otherwise the coal lines). It gets a sooty frame so it still reads as "don't bop". |
 | `lives` | Optional, default 5. |
 
