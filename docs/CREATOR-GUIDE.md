@@ -95,6 +95,12 @@ text:
   seasonComplete: "Every door is open. Merry Christmas, my love."
 ```
 
+**The last surprise.** When all 24 drawers have been opened, the cabinet turns into
+a Christmas tree and writes "Merry Christmas, my love". Photos from the days (day photos,
+memory, jigsaw, picture puzzle, and flip book) circle the tree; nothing needs setting up. Change the words with
+`finaleMessage:` under `text:` (short messages look best). To watch it yourself, run
+`npm run dev` and open http://localhost:3000/dev/finale?last=1, then open and close drawer 24.
+
 **Names.** Write `{recipient}` or `{creator}` in the `title`, the panel
 lettering, or any `text:` entry, and it is replaced by the names above, e.g.
 `title: "{recipient} & {creator}'s Advent"` or

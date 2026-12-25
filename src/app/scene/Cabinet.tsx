@@ -67,7 +67,7 @@ export function Cabinet({ open, timing = { delay: 0, duration: 0 }, lettering, d
         <Lamp className={s.lamp} />
 
         <div className={s.cabinet} data-open={open || undefined} data-swing={timing.duration > 0 || undefined} style={style}>
-          <div className={s.box}>
+          <div className={s.box} data-part="box">
             <span className={s.sideLeft} aria-hidden="true" />
             <span className={s.sideRight} aria-hidden="true" />
             <span className={s.sideTop} aria-hidden="true" />
@@ -77,7 +77,7 @@ export function Cabinet({ open, timing = { delay: 0, duration: 0 }, lettering, d
           </div>
 
           {(["left", "right"] as const).map((side) => (
-            <div key={side} className={s.door} data-side={side} aria-hidden="true">
+            <div key={side} className={s.door} data-part="panel" data-side={side} aria-hidden="true">
               <div className={s.doorFront}>
                 <span className={s.doorFrame} />
                 <span className={s.emblemSlot}>

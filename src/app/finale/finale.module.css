@@ -1,0 +1,218 @@
+/*
+ * The last surprise. The canvas is transparent over the village; the veil sits
+ * between the village and the cabinet, so the night deepens around them.
+ */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, transparent 48%, rgb(5 9 22 / 0.72) 78%, rgb(5 9 22 / 0.94)),
+    rgb(5 9 22 / 0.56);
+  animation: fall 2.6s ease-in-out both;
+  transition: opacity 600ms ease-in;
+}
+
+.show {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  color: #fff3d8;
+  transition: opacity 600ms ease-in;
+}
+
+.veil[data-leaving],
+.show[data-leaving] {
+  opacity: 0;
+}
+
+.show:focus {
+  outline: none;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.show[data-ended] .show:focus {
+  outline: none;
+}
+
+.canvas {
+  cursor: grab;
+}
+
+.show[data-ended] .canvas:active {
+  cursor: grabbing;
+}
+
+.show[data-ended] .canvas[data-over] {
+  cursor: pointer;
+}
+
+.hint {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--scene-text);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+  pointer-events: none;
+  animation: appear 900ms ease-out 900ms both;
+  transition: opacity 500ms ease-out;
+}
+
+.hint[data-gone] {
+  opacity: 0;
+  animation: none;
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.drawnTree {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  height: 66%;
+  translate: -50% 0;
+}
+
+.foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 1.8vh, 18px);
+  padding: 0 16px max(16px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+/* Written in sparks on the canvas first; the type sharpens behind them. */
+.words {
+  --sweep: 0;
+  --edge: calc(var(--sweep) * 125% - 25%);
+  margin: 0;
+  padding: 0.1em 0.12em 0.16em;
+  font-size: clamp(2rem, min(11.3vw, 9vh), 4rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgb(4 7 18 / 0.75);
+  mask-image: linear-gradient(90deg, #000 var(--edge), transparent calc(var(--edge) + 25%));
+}
+
+@media (min-width: 700px) {
+  .words {
+    font-size: clamp(3rem, min(7.6vw, 11.5vh), 6rem);
+  }
+}
+
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-height: var(--target-min);
+  pointer-events: auto;
+}
+
+.choice,
+.skip {
+  min-height: var(--target-min);
+  padding: 0 18px;
+  font: 600 1rem/1 var(--font-body);
+  color: var(--scene-text);
+  border: 1px solid var(--scene-glass-border);
+  border-radius: 8px;
+  background: rgb(7 13 27 / 0.55);
+  cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.choice {
+  animation: appear 900ms ease-out both;
+}
+
+.choice:hover,
+.skip:hover {
+  border-color: var(--scene-accent);
+  background: rgb(7 13 27 / 0.8);
+}
+
+.choice:focus-visible,
+.skip:focus-visible {
+  outline-color: var(--scene-accent);
+}
+
+.skip {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  border-color: transparent;
+  background: transparent;
+  font-weight: 400;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+  opacity: 0.75;
+}
+
+.skip:hover,
+.skip:focus-visible {
+  opacity: 1;
+}
+
+/* The paper dove takes over from the flying one, on top of the last word. */
+.dove {
+  position: absolute;
+  width: clamp(56px, 6.4vw, 88px);
+  translate: -47% calc(-100% + 2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms linear;
+}
+
+.show[data-landed] .dove {
+  opacity: 1;
+}
+
+@keyframes fall {
+  from { opacity: 0; }
+}
+
+@keyframes appear {
+  from { opacity: 0; }
+}
+
+/* Sideways phones: the tree on the right, the words on the left. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .foot {
+    inset: 0 48% 0 0;
+    align-content: center;
+  }
+
+  .words {
+    font-size: clamp(2.2rem, 6.2vw, 3.6rem);
+  }
+
+  .drawnTree {
+    left: 75%;
+    height: 84%;
+  }
+}

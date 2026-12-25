@@ -458,6 +458,11 @@
   filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.38));
 }
 
+/* In the finale (src/app/finale) it finally flies away. */
+.dove[data-flown] {
+  visibility: hidden;
+}
+
 .doveSvg {
   display: block;
   width: 100%;

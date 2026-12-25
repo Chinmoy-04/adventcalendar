@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -10,6 +11,7 @@ import {
   personalize,
   openableToday,
   openedCount,
+  seasonFinished,
   uiText,
   type UiText,
 } from "@/lib/calendar-view";
@@ -24,12 +26,21 @@ import { heartPath, wreathPath } from "../scene/heart";
 import { useFinePointer, usePageHidden, useReducedMotion } from "../scene/hooks";
 import { Curtain, CURTAIN_MS, type CurtainState } from "../scene/Curtain";
 import { SceneBackdrop } from "../scene/SceneBackdrop";
+import type { FinalePhase } from "../finale/Finale";
 import { useSceneSound } from "../scene/useSceneSound";
 import { fetchDay, fetchStatus, finishIntro, saveProgress } from "./api-client";
 import { DayStage, type Stage } from "./DayStage";
 import { SettingsMenu } from "./SettingsMenu";
 import { SignOutButtons } from "./SignOutButtons";
 import styles from "./calendar.module.css";
+
+// The last surprise; its 3D scene is downloaded only once the calendar is nearly finished.
+const loadFinale = () => import("../finale/Finale");
+const Finale = dynamic(() => loadFinale().then((m) => m.Finale), { ssr: false });
+/** Remembered per calendar on this device, so the finale starts by itself only once. */
+const finaleKey = (calendarId: string) => `advent-finale-seen:${calendarId}`;
+/** A breath after the last drawer closes, long enough for its seal to land. */
+const FINALE_PAUSE_MS = 1600;
 
 /** Polling while visible: 8 s so another device's change appears within 10 s (PLAN.md section 3). */
 const POLL_MS = 8_000;
@@ -96,6 +107,9 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
   const [theme, setTheme] = useState<ThemeId>(initialTheme);
   const [doveLook, setDoveLook] = useState<DoveLook>(null);
   const [sealing, setSealing] = useState<number | null>(null);
+  /** The finale's showing number while it plays (a new number starts it over). */
+  const [finale, setFinale] = useState<number | null>(null);
+  const [finalePhase, setFinalePhase] = useState<FinalePhase | null>(null);
 
   const hidden = usePageHidden();
   const reduced = useReducedMotion();
@@ -120,6 +134,7 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
   const epochRef = useRef(0);
   const drawerRefs = useRef(new Map<number, HTMLButtonElement>());
   const doveRef = useRef<HTMLDivElement>(null);
+  const appRef = useRef<HTMLDivElement>(null);
   const lookTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const refresh = useCallback(async () => {
@@ -369,6 +384,37 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [stage, today]);
 
+  // The finale: only once the server says all 24 drawers are open.
+  const finished = seasonFinished(status.days);
+  const calendarId = status.calendar.id;
+  const nearlyFinished = opened >= DRAWER_ORDER.length - 1;
+  useEffect(() => {
+    if (!nearlyFinished) return;
+    void loadFinale().catch(() => undefined);
+    void import("../finale/scene").catch(() => undefined);
+  }, [nearlyFinished]);
+  const finaleReady = finished && stage === null && intro === null && finale === null;
+  useEffect(() => {
+    if (!finaleReady) return;
+    let seen = false;
+    try {
+      seen = localStorage.getItem(finaleKey(calendarId)) !== null;
+    } catch {
+      // No storage: the button is still there.
+    }
+    // Without a tap on this page yet the browser would keep it silent; the button starts it instead.
+    if (seen || navigator.userActivation?.hasBeenActive === false) return;
+    const id = setTimeout(() => setFinale(0), FINALE_PAUSE_MS);
+    return () => clearTimeout(id);
+  }, [finaleReady, calendarId]);
+  const finaleSeen = useCallback(() => {
+    try {
+      localStorage.setItem(finaleKey(calendarId), "1");
+    } catch {
+      // Fine: it would only start by itself again next time.
+    }
+  }, [calendarId]);
+
   const saveBanner =
     pending.length > 0 ? (
       <div className={styles.banner} role="alert" data-testid="save-error">
@@ -382,10 +428,16 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
   const swing = reduced ? SWING.reduced : intro ? SWING[intro] : SWING.none;
 
   return (
-    <div className={styles.app} data-theme={theme} data-intro-running={intro ?? undefined}>
+    <div
+      ref={appRef}
+      className={styles.app}
+      data-theme={theme}
+      data-intro-running={intro ?? undefined}
+      data-finale={finale !== null ? (finalePhase ?? "hush") : undefined}
+    >
       <SceneBackdrop paused={hidden} ambient={sound.prefs.ambient && !reduced} lit={opened} parallax={finePointer} />
 
-      <main className={styles.main} inert={intro !== null}>
+      <main className={styles.main} inert={intro !== null || finale !== null}>
         <header className={styles.status}>
           <div className={styles.heading}>
             <h1 className={styles.title}>{title}</h1>
@@ -398,7 +450,11 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
             </p>
           </div>
           <div className={styles.controls}>
-            {today !== null && (
+            {finished ? (
+              <button type="button" className={styles.primary} onClick={() => setFinale(0)}>
+                {text.finaleOpen}
+              </button>
+            ) : today !== null && (
               <button type="button" className={styles.primary} onClick={() => selectDay(today)}>
                 {text.openToday}
               </button>
@@ -438,7 +494,7 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
           lettering={lettering}
           doveLook={doveLook}
           doveRef={doveRef}
-          tilt={finePointer && sound.prefs.ambient && !reduced && stage === null}
+          tilt={finePointer && sound.prefs.ambient && !reduced && stage === null && finale === null}
           paused={hidden}
         >
           {status.days.length === 0 ? (
@@ -531,6 +587,27 @@ export function CalendarApp({ initialStatus, initialTheme }: Props) {
           onReadMessage={() => void readMessage()}
           onReplay={replay}
           onRevealed={() => sceneAudio.play("chime")}
+        />
+      )}
+
+      {finale !== null && (
+        <Finale
+          key={finale}
+          text={text}
+          reduced={reduced}
+          rootRef={appRef}
+          drawerRefs={drawerRefs}
+          doveRef={doveRef}
+          onPhase={setFinalePhase}
+          onSeen={finaleSeen}
+          onReplay={() => {
+            setFinalePhase(null);
+            setFinale(finale + 1);
+          }}
+          onClose={() => {
+            setFinale(null);
+            setFinalePhase(null);
+          }}
         />
       )}
 

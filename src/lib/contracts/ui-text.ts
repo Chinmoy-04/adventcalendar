@@ -82,6 +82,11 @@ export const DEFAULT_UI_TEXT = {
   illustrationBell: "Bell",
   illustrationMistletoe: "Mistletoe",
   illustrationWinterVillage: "Winter village",
+  finaleMessage: "Merry Christmas, my love",
+  finaleOpen: "One last surprise",
+  finaleSkip: "Skip",
+  finaleHint: "Tap a photo, a heart, or the sky",
+  finaleReplay: "Watch again",
 } as const;
 
 export type UiTextKey = keyof typeof DEFAULT_UI_TEXT;

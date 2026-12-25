@@ -607,6 +607,56 @@
   100% { opacity: 1; transform: scale(1); }
 }
 
+/* ───────────── The finale (src/app/finale): what the real cabinet does before it breaks ───────────── */
+
+.fit {
+  transition: opacity 700ms ease-out;
+}
+
+.app[data-finale] .status,
+.app[data-finale] .note {
+  opacity: 0;
+}
+
+/* One light runs through the seals, 1 to 24. */
+.drawer[data-lit] .face {
+  animation: sealBeat 900ms ease-out both;
+}
+
+@keyframes sealBeat {
+  0% { filter: brightness(1); }
+  25% { filter: brightness(2.1); }
+  100% { filter: brightness(1.25); }
+}
+
+.app[data-finale="tremble"] .fit {
+  animation: tremble 170ms linear infinite;
+}
+
+@keyframes tremble {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(1.2px, -0.8px); }
+  50% { transform: translate(-1.1px, 0.6px); }
+  75% { transform: translate(0.7px, 1.1px); }
+}
+
+/* A drawer that has flown leaves an open slot full of light. */
+.drawer[data-flown] .face,
+.drawer[data-flown]::before {
+  opacity: 0;
+  transition: none;
+}
+
+.drawer[data-flown] {
+  background: radial-gradient(ellipse at 50% 55%, #fff3cf, #ffc766 45%, #c9762a);
+  box-shadow: inset 0 3px 8px rgb(120 50 10 / 0.55);
+}
+
+.app[data-finale="gone"] .fit {
+  opacity: 0;
+  transition-duration: 220ms;
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;

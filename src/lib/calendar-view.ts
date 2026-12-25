@@ -102,6 +102,11 @@ export function openedCount(days: CalendarStatus["days"]): number {
   return days.filter((d) => d.state === "opened").length;
 }
 
+/** True once all 24 drawers have been opened (as the server sees it): the finale may play. */
+export function seasonFinished(days: CalendarStatus["days"]): boolean {
+  return days.length === DRAWER_ORDER.length && openedCount(days) === DRAWER_ORDER.length;
+}
+
 /** The status line under the progress count: before the season, next unlock, or season complete. */
 export function countdownLine(status: CalendarStatus, nowMs: number, text: UiText): string {
   if (!status.nextUnlockAt) return text.seasonComplete;

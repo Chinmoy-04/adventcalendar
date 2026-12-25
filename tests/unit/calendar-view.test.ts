@@ -7,6 +7,7 @@ import {
   formatCountdown,
   openableToday,
   openedCount,
+  seasonFinished,
   todayDayNumber,
   uiText,
 } from "@/lib/calendar-view";
@@ -103,6 +104,20 @@ describe("progress and countdown lines", () => {
       "Next door opens in 1h 00m 30s",
     );
     expect(countdownLine(status(["opened", "available"], null), now, t)).toBe(t.seasonComplete);
+  });
+});
+
+describe("seasonFinished", () => {
+  const all = (n: number, last: "opened" | "available" | "locked" = "opened") =>
+    status([...Array(n - 1).fill("opened"), last], null).days;
+  it("needs every one of the 24 drawers opened", () => {
+    expect(seasonFinished(all(24))).toBe(true);
+    expect(seasonFinished(all(24, "available"))).toBe(false);
+    expect(seasonFinished(all(24, "locked"))).toBe(false);
+  });
+  it("stays off for a calendar that does not have all 24 days", () => {
+    expect(seasonFinished(all(3))).toBe(false);
+    expect(seasonFinished([])).toBe(false);
   });
 });
 

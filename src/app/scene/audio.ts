@@ -110,6 +110,13 @@ class SceneAudio {
     return !this.configured || (this.settings.music && !this.settings.muted);
   }
 
+  /** The audio graph for the finale's own score (src/app/finale/score.ts), or null while sound can't play. */
+  graph(kind: "music" | "effects"): { ctx: AudioContext; dry: AudioNode; wet: AudioNode } | null {
+    const { ctx, settings } = this;
+    if (!ctx || ctx.state !== "running" || settings.muted || !settings[kind] || this.hidden) return null;
+    return { ctx, dry: this.master, wet: this.reverb };
+  }
+
   get running(): boolean {
     return this.ctx?.state === "running";
   }

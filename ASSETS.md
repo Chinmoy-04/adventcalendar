@@ -40,7 +40,14 @@ Flip-book songs are YouTube links chosen by the creator. They are not bundled: t
 | Piano loop | Original composition (F major: Fmaj7 – Dm7 – B♭maj7 – C), synthesized in the browser with the Web Audio API in `src/app/scene/audio.ts`. |
 | Drawer slide, drawer close, reveal chime, curtain swish | Synthesized at runtime with the Web Audio API (`src/app/scene/audio.ts`). |
 
+| Finale score (heartbeat, rise, drawer notes, storm, fireworks) | Original, synthesized at runtime (`src/app/finale/score.ts`). |
+| "Silent Night" in the finale | Melody by Franz Xaver Gruber (1818), public domain; own music-box arrangement, synthesized at runtime. |
+
 No audio files are downloaded or bundled, so no licence applies.
+
+## Finale (added 2026-12-24)
+
+The 3D tree, drawers, hearts, dove, aurora, and fireworks in `src/app/finale/` are original geometry and shaders drawn in code with three.js (MIT licence). No models, textures, or images are downloaded.
 
 ## Fonts
 
